@@ -1,0 +1,59 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { ReactNode } from 'react';
+import { useAuth } from '@/entities/user/hooks';
+import {
+  LoginPage,
+  SignupPage,
+  ContentsListPage,
+  ContentsWritePage,
+  ContentsEditPage,
+  AlarmListPage,
+  AlarmWritePage,
+  NotFoundPage,
+} from '@/pages';
+import Layout from '@/shared/ui/Layout';
+
+interface ProtectedRouteProps {
+  children: ReactNode;
+}
+
+function ProtectedRoute({ children }: ProtectedRouteProps) {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+export default function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Public routes */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+
+        {/* Protected routes */}
+        <Route
+          element={
+            <ProtectedRoute>
+              <Layout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/" element={<Navigate to="/contents" replace />} />
+          <Route path="/contents" element={<ContentsListPage />} />
+          <Route path="/contents/write" element={<ContentsWritePage />} />
+          <Route path="/contents/:id/edit" element={<ContentsEditPage />} />
+          <Route path="/alarm" element={<AlarmListPage />} />
+          <Route path="/alarm/write" element={<AlarmWritePage />} />
+        </Route>
+
+        {/* 404 */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
