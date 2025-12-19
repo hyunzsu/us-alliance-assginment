@@ -1,7 +1,9 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { css, SerializedStyles } from '@emotion/react';
 import { Button } from '../../@atoms';
 import { colors } from '../../theme';
+import { useModal } from '@/shared/hooks';
+import { NewPostModal } from '@/features/content/create/ui';
 
 export interface HeaderProps {
   overrideCss?: SerializedStyles;
@@ -9,42 +11,43 @@ export interface HeaderProps {
 
 const navItems = [
   { path: '/contents', label: '콘텐츠' },
-  { path: '/alarm', label: '알림' },
+  { path: '/alarm', label: '알람' },
 ];
 
 export default function Header({ overrideCss }: HeaderProps) {
+  const { isModalOpen, handleModalOpen, handleModalClose } = useModal();
   const location = useLocation();
-  const navigate = useNavigate();
 
   const isActive = (path: string) => location.pathname.startsWith(path);
-
-  const handleNewPost = () => {
-    navigate('/contents/write');
-  };
 
   return (
     <header css={[headerStyles, overrideCss]}>
       <div css={containerStyles}>
         <div css={leftStyles}>
-          <Link to="/" css={logoStyles}>
+          <Link to='/' css={logoStyles}>
             US Alliance
           </Link>
           <nav css={navStyles}>
             {navItems.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                css={[navItemStyles, isActive(item.path) && activeNavItemStyles]}
-              >
-                {item.label}
+              <Link key={item.path} to={item.path} css={navLinkStyles}>
+                <Button
+                  variant='text'
+                  importance='assistive'
+                  overrideCss={
+                    isActive(item.path) ? activeNavItemStyles : undefined
+                  }
+                >
+                  {item.label}
+                </Button>
               </Link>
             ))}
           </nav>
         </div>
-        <Button size="small" onClick={handleNewPost}>
-          새글쓰기
+        <Button importance='primary' onClick={handleModalOpen}>
+          + 새 글쓰기
         </Button>
       </div>
+      <NewPostModal isOpen={isModalOpen} onClose={handleModalClose} />
     </header>
   );
 }
@@ -64,7 +67,7 @@ const containerStyles = css({
   maxWidth: '1200px',
   margin: '0 auto',
   padding: '0 24px',
-  height: '60px',
+  height: '70px',
 });
 
 const leftStyles = css({
@@ -76,7 +79,7 @@ const leftStyles = css({
 const logoStyles = css({
   fontSize: '18px',
   fontWeight: 700,
-  color: colors.primary,
+  color: colors.blueGreen70,
   textDecoration: 'none',
 });
 
@@ -85,27 +88,16 @@ const navStyles = css({
   gap: '8px',
 });
 
-const navItemStyles = css({
-  padding: '8px 16px',
-  fontSize: '14px',
-  fontWeight: 500,
-  color: colors.grey500,
+const navLinkStyles = css({
   textDecoration: 'none',
-  borderRadius: 'var(--radius-md)',
-  transition: 'all 0.2s',
-
-  '&:hover': {
-    backgroundColor: colors.grey000,
-    color: colors.dark,
-  },
 });
 
 const activeNavItemStyles = css({
-  backgroundColor: colors.primaryLight,
-  color: colors.primary,
+  backgroundColor: colors.grey200,
+  color: colors.blueGrey300,
 
   '&:hover': {
-    backgroundColor: colors.blueGreen20,
-    color: colors.primary,
+    backgroundColor: colors.grey200,
+    color: colors.blueGrey300,
   },
 });
