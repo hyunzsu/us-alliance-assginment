@@ -48,6 +48,8 @@ const baseStyles = css({
   fontWeight: 600,
   cursor: 'pointer',
   transition: 'all 0.2s',
+  whiteSpace: 'nowrap',
+  flexShrink: 0,
 });
 
 const sizeStyles = {
