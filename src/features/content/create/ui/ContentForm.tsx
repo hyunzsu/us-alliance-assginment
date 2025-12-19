@@ -1,268 +1,158 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useForm, Controller } from 'react-hook-form';
+import { useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { css } from '@emotion/react';
-import { SubHeader, Input, Textarea, Button, ChipTag } from '@/shared/ui';
-import { colors } from '@/shared/ui/theme';
-import { CATEGORY_OPTIONS } from '@/entities/content/types';
+import { useModal } from '@/shared/hooks';
 import { DRAFT_STORAGE_KEY } from '@/shared/constants';
+import { Button } from '@/shared/ui';
+import {
+  contentSchema,
+  type ContentFormData,
+  DEFAULT_CONTENT_FORM_VALUES,
+} from '@/entities/content';
+import { useCreateAndPublish, type DraftData } from '../api';
+import { ContentFormBase, ContentFormFields } from '../../shared/ui';
 import PublishOptionModal from './PublishOptionModal';
-import { useCreateAndPublish } from '../api';
 
-const contentSchema = z.object({
-  title: z.string().min(1, '제목을 입력해주세요').max(50, '제목은 50자 이내로 입력해주세요'),
-  body: z.string().min(1, '내용을 입력해주세요').max(500, '내용은 500자 이내로 입력해주세요'),
-  categories: z.array(z.string()).min(1, '카테고리를 1개 이상 선택해주세요').max(3, '카테고리는 최대 3개까지 선택 가능합니다'),
-  link_url: z.string().url('올바른 URL 형식이 아닙니다').optional().or(z.literal('')),
-});
+// 초기 draft 데이터 로드 (동기)
+const getInitialDraftValues = (): ContentFormData | undefined => {
+  const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+  if (!savedDraft) return undefined;
 
-type ContentFormData = z.infer<typeof contentSchema>;
+  try {
+    const draft: DraftData = JSON.parse(savedDraft);
+    return {
+      title: draft.title,
+      body: draft.body,
+      categories: draft.categories,
+      link_url: draft.link_url || '',
+    };
+  } catch {
+    localStorage.removeItem(DRAFT_STORAGE_KEY);
+    return undefined;
+  }
+};
 
-interface DraftData extends ContentFormData {
-  savedAt: string;
+interface LocationState {
+  mode?: 'new' | 'draft';
 }
 
 export default function ContentForm() {
+  const { mutate: createAndPublish, isPending } = useCreateAndPublish();
   const navigate = useNavigate();
-  const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
-  const createAndPublish = useCreateAndPublish();
+  const location = useLocation();
+  const state = location.state as LocationState | null;
+  const mode = state?.mode ?? 'new';
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    watch,
-    setValue,
-    reset,
-    formState: { errors, isDirty },
-  } = useForm<ContentFormData>({
+  // mode가 'draft'일 때만 저장된 값 불러오기
+  const defaultValues = mode === 'draft' ? getInitialDraftValues() : undefined;
+
+  const methods = useForm<ContentFormData>({
     resolver: zodResolver(contentSchema),
-    defaultValues: {
-      title: '',
-      body: '',
-      categories: [],
-      link_url: '',
-    },
+    mode: 'onChange',
+    defaultValues: defaultValues ?? DEFAULT_CONTENT_FORM_VALUES,
   });
 
-  const title = watch('title');
-  const body = watch('body');
-  const categories = watch('categories');
+  const {
+    handleSubmit,
+    formState: { isDirty },
+  } = methods;
 
-  useEffect(() => {
-    const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (savedDraft) {
-      try {
-        const draft: DraftData = JSON.parse(savedDraft);
-        reset({
-          title: draft.title,
-          body: draft.body,
-          categories: draft.categories,
-          link_url: draft.link_url || '',
-        });
-      } catch {
-        localStorage.removeItem(DRAFT_STORAGE_KEY);
-      }
-    }
-  }, [reset]);
+  const {
+    isModalOpen: isPublishModalOpen,
+    handleModalOpen: handlePublishModalOpen,
+    handleModalClose: handlePublishModalClose,
+  } = useModal();
 
-  const handleSaveDraft = () => {
+  // 임시저장 핸들러
+  const handleSaveDraft = useCallback(() => {
+    const data = methods.getValues();
     const draftData: DraftData = {
-      title,
-      body,
-      categories,
-      link_url: watch('link_url') || '',
+      ...data,
       savedAt: new Date().toISOString(),
     };
     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftData));
     alert('임시저장되었습니다.');
-  };
+  }, [methods]);
 
-  const handleCategoryToggle = (categoryValue: string) => {
-    const current = categories || [];
-    if (current.includes(categoryValue)) {
-      setValue('categories', current.filter((c) => c !== categoryValue), { shouldValidate: true });
-    } else if (current.length < 3) {
-      setValue('categories', [...current, categoryValue], { shouldValidate: true });
-    }
-  };
+  // 발행하기 버튼 클릭 (모달 열기)
+  const handleFormSubmit = useCallback(() => {
+    handlePublishModalOpen();
+  }, [handlePublishModalOpen]);
 
-  const handlePublishClick = () => {
-    handleSubmit(() => {
-      setIsPublishModalOpen(true);
-    })();
-  };
+  // 발행 처리
+  const handlePublish = useCallback(
+    (publishData: {
+      status: 'public' | 'private';
+      scheduled_at?: string;
+      notification_title?: string;
+      send_notification: boolean;
+    }) => {
+      const formData = methods.getValues();
 
-  const handlePublish = async (publishData: {
-    status: 'public' | 'private';
-    scheduled_at?: string;
-    notification_title?: string;
-    send_notification: boolean;
-  }) => {
-    const formData = watch();
-    try {
-      await createAndPublish.mutateAsync({
-        title: formData.title,
-        body: formData.body,
-        categories: formData.categories,
-        link_url: formData.link_url || undefined,
-        status: publishData.status,
-        scheduled_at: publishData.scheduled_at,
-      });
-
-      localStorage.removeItem(DRAFT_STORAGE_KEY);
-      setIsPublishModalOpen(false);
-      navigate('/contents');
-    } catch (error) {
-      console.error('Failed to publish content:', error);
-      alert('발행에 실패했습니다.');
-    }
-  };
+      createAndPublish(
+        {
+          title: formData.title,
+          body: formData.body,
+          categories: formData.categories,
+          link_url: formData.link_url || undefined,
+          status: publishData.status,
+          scheduled_at: publishData.scheduled_at,
+        },
+        {
+          onSuccess: () => {
+            localStorage.removeItem(DRAFT_STORAGE_KEY);
+            handlePublishModalClose();
+            navigate('/contents');
+          },
+          onError: (error) => {
+            console.error('Failed to publish content:', error);
+            alert('발행에 실패했습니다.');
+          },
+        }
+      );
+    },
+    [createAndPublish, handlePublishModalClose, methods, navigate]
+  );
 
   return (
-    <div css={containerStyles}>
-      <SubHeader
-        title="새 콘텐츠 작성"
+    <>
+      <ContentFormBase
+        title='콘텐츠 쓰기'
+        methods={methods}
         actions={
           <div css={actionsStyles}>
-            <Button variant="outline" onClick={handleSaveDraft} disabled={!isDirty}>
+            <Button
+              importance='secondary'
+              onClick={handleSaveDraft}
+              disabled={!isDirty}
+            >
               임시저장
             </Button>
-            <Button onClick={handlePublishClick}>
+            <Button
+              onClick={handleSubmit(handleFormSubmit)}
+              disabled={isPending}
+            >
               발행하기
             </Button>
           </div>
         }
-      />
-
-      <form css={formStyles}>
-        <div css={fieldStyles}>
-          <label css={labelStyles}>
-            카테고리 <span css={requiredStyles}>*</span>
-            <span css={hintStyles}>(1~3개 선택)</span>
-          </label>
-          <div css={categoryGridStyles}>
-            {CATEGORY_OPTIONS.map((option) => (
-              <ChipTag
-                key={option.value}
-                label={option.label}
-                isSelected={categories?.includes(option.value)}
-                onClick={() => handleCategoryToggle(option.value)}
-              />
-            ))}
-          </div>
-          {errors.categories && (
-            <span css={errorStyles}>{errors.categories.message}</span>
-          )}
-        </div>
-
-        <Controller
-          name="title"
-          control={control}
-          render={({ field }) => (
-            <Input
-              {...field}
-              label="제목"
-              placeholder="제목을 입력해주세요"
-              maxLength={50}
-              currentLength={field.value?.length || 0}
-              isError={!!errors.title}
-              errorMessage={errors.title?.message}
-            />
-          )}
-        />
-
-        <Controller
-          name="body"
-          control={control}
-          render={({ field }) => (
-            <Textarea
-              {...field}
-              label="내용"
-              placeholder="내용을 입력해주세요"
-              rows={10}
-              maxLength={500}
-              currentLength={field.value?.length || 0}
-              isError={!!errors.body}
-              errorMessage={errors.body?.message}
-            />
-          )}
-        />
-
-        <Controller
-          name="link_url"
-          control={control}
-          render={({ field }) => (
-            <Input
-              {...field}
-              label="링크 (선택)"
-              placeholder="https://example.com"
-              isError={!!errors.link_url}
-              errorMessage={errors.link_url?.message}
-            />
-          )}
-        />
-      </form>
+      >
+        <ContentFormFields />
+      </ContentFormBase>
 
       <PublishOptionModal
         isOpen={isPublishModalOpen}
-        onClose={() => setIsPublishModalOpen(false)}
+        onClose={handlePublishModalClose}
         onPublish={handlePublish}
-        isLoading={createAndPublish.isPending}
+        isLoading={isPending}
       />
-    </div>
+    </>
   );
 }
-
-const containerStyles = css({
-  width: '100%',
-});
 
 const actionsStyles = css({
   display: 'flex',
   gap: '8px',
-});
-
-const formStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '24px',
-});
-
-const fieldStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  gap: '8px',
-});
-
-const labelStyles = css({
-  fontSize: '14px',
-  fontWeight: 500,
-  color: colors.blueGrey300,
-  display: 'flex',
-  alignItems: 'center',
-  gap: '4px',
-});
-
-const requiredStyles = css({
-  color: colors.red100,
-});
-
-const hintStyles = css({
-  fontSize: '12px',
-  color: colors.grey500,
-  fontWeight: 400,
-});
-
-const categoryGridStyles = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '8px',
-});
-
-const errorStyles = css({
-  fontSize: '12px',
-  color: colors.red100,
 });
