@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.docs
+
+# MCP config (contains API keys)
+.mcp.json
