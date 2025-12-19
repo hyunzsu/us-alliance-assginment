@@ -7,6 +7,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   isError?: boolean;
   label?: string;
   errorMessage?: string;
+  showCounter?: boolean;
   maxLength?: number;
   currentLength?: number;
 }
@@ -18,6 +19,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       isError = false,
       label,
       errorMessage,
+      showCounter = false,
       maxLength,
       currentLength,
       disabled,
@@ -26,34 +28,34 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     },
     ref
   ) => {
+    const displayCounter = showCounter && maxLength !== undefined && currentLength !== undefined;
+
     return (
       <div css={wrapperStyles}>
         {label && <label css={labelStyles}>{label}</label>}
-        <textarea
-          ref={ref}
-          {...props}
-          css={[
-            textareaStyles,
-            isError && errorStyles,
-            disabled && disabledStyles,
-            overrideCss,
-          ]}
-          disabled={disabled}
-          maxLength={maxLength}
-          rows={rows}
-        />
-        {(isError && errorMessage) || (maxLength !== undefined && currentLength !== undefined) ? (
-          <div css={bottomRowStyles}>
-            {isError && errorMessage && (
-              <span css={errorTextStyles}>{errorMessage}</span>
-            )}
-            {maxLength !== undefined && currentLength !== undefined && (
-              <span css={counterStyles}>
-                {currentLength}/{maxLength}
-              </span>
-            )}
-          </div>
-        ) : null}
+        <div css={containerStyles}>
+          <textarea
+            ref={ref}
+            {...props}
+            css={[
+              textareaStyles,
+              isError && errorStyles,
+              disabled && disabledStyles,
+              overrideCss,
+            ]}
+            disabled={disabled}
+            maxLength={maxLength}
+            rows={rows}
+          />
+          {displayCounter && (
+            <span css={counterStyles}>
+              {currentLength}/{maxLength}
+            </span>
+          )}
+        </div>
+        {isError && errorMessage && (
+          <span css={errorTextStyles}>{errorMessage}</span>
+        )}
       </div>
     );
   }
@@ -76,9 +78,15 @@ const labelStyles = css({
   color: colors.blueGrey300,
 });
 
+const containerStyles = css({
+  position: 'relative',
+  width: '100%',
+});
+
 const textareaStyles = css({
   width: '100%',
   padding: '12px',
+  paddingBottom: '32px', // 카운터 공간 확보
   border: `1px solid ${colors.grey300}`,
   borderRadius: 'var(--radius-md)',
   backgroundColor: colors.white,
@@ -97,8 +105,8 @@ const textareaStyles = css({
   },
 
   '&:focus': {
-    borderColor: colors.primary,
-    boxShadow: `0 0 0 2px ${colors.primaryLight}`,
+    borderColor: colors.blueGreen70,
+    boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
   },
 });
 
@@ -116,19 +124,16 @@ const disabledStyles = css({
   cursor: 'not-allowed',
 });
 
-const bottomRowStyles = css({
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
+const counterStyles = css({
+  position: 'absolute',
+  right: '12px',
+  bottom: '12px',
+  fontSize: '12px',
+  color: colors.grey500,
+  pointerEvents: 'none',
 });
 
 const errorTextStyles = css({
   fontSize: '12px',
   color: colors.red100,
-});
-
-const counterStyles = css({
-  fontSize: '12px',
-  color: colors.grey500,
-  marginLeft: 'auto',
 });
