@@ -5,7 +5,7 @@ import type { LoginSchema } from './schema/loginSchema';
 const login = async (data: LoginSchema) => {
   const res = await defaultAxios.post('/auth/login', data);
 
-  return res.data.data;
+  return res.data;
 };
 
 export const useLogin = () => {

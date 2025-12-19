@@ -45,9 +45,9 @@ defaultAxios.interceptors.request.use((config) => {
   return config;
 });
 
-// Response interceptor - 에러 처리 및 토큰 갱신
+// Response interceptor - 응답 데이터 언래핑 및 에러 처리
 defaultAxios.interceptors.response.use(
-  (response) => response,
+  (response) => response.data,
   async (error: AxiosError) => {
     const originalRequest = error.config as CustomAxiosRequestConfig;
 

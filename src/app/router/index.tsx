@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ReactNode } from 'react';
 import { useAuth } from '@/entities/user/hooks';
+import { getAccessToken } from '@/shared/utils';
 import {
   LoginPage,
   SignupPage,
@@ -20,7 +21,10 @@ interface ProtectedRouteProps {
 function ProtectedRoute({ children }: ProtectedRouteProps) {
   const { isAuthenticated } = useAuth();
 
-  if (!isAuthenticated) {
+  // Jotai atomWithStorage hydration 전에도 localStorage 직접 체크
+  const hasToken = isAuthenticated || !!getAccessToken();
+
+  if (!hasToken) {
     return <Navigate to="/login" replace />;
   }
 
