@@ -58,13 +58,13 @@ export default function Modal({
           <div css={headerStyles}>
             <h2 css={titleStyles}>{title}</h2>
             <button css={closeButtonStyles} onClick={onClose}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <svg width='24' height='24' viewBox='0 0 24 24' fill='none'>
                 <path
-                  d="M18 6L6 18M6 6L18 18"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  d='M18 6L6 18M6 6L18 18'
+                  stroke='currentColor'
+                  strokeWidth='2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
                 />
               </svg>
             </button>
@@ -92,8 +92,8 @@ const overlayStyles = css({
 
 const contentStyles = css({
   backgroundColor: colors.white,
-  borderRadius: 'var(--radius-lg)',
-  boxShadow: 'var(--shadow-lg)',
+  borderRadius: '12px',
+  boxShadow: '0 10px 15px rgba(0, 0, 0, 0.1)',
   maxWidth: '500px',
   width: '90%',
   maxHeight: '90vh',
@@ -104,13 +104,13 @@ const headerStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '20px 24px',
+  padding: '24px',
   borderBottom: `1px solid ${colors.grey200}`,
 });
 
 const titleStyles = css({
   fontSize: '18px',
-  fontWeight: 600,
+  fontWeight: 700,
   color: colors.dark,
   margin: 0,
 });

@@ -7,6 +7,7 @@ import { css } from '@emotion/react';
 import { SubHeader, Input, Textarea, Button, ChipTag } from '@/shared/ui';
 import { colors } from '@/shared/ui/theme';
 import { CATEGORY_OPTIONS } from '@/entities/content/types';
+import { DRAFT_STORAGE_KEY } from '@/shared/constants';
 import PublishOptionModal from './PublishOptionModal';
 import { useCreateAndPublish } from '../api';
 
@@ -18,8 +19,6 @@ const contentSchema = z.object({
 });
 
 type ContentFormData = z.infer<typeof contentSchema>;
-
-const DRAFT_STORAGE_KEY = 'content-draft';
 
 interface DraftData extends ContentFormData {
   savedAt: string;
