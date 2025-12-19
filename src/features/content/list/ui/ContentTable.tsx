@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { css } from '@emotion/react';
 import { Table, StatusBadge, Button, Pagination } from '@/shared/ui';
 import { colors } from '@/shared/ui/theme';
+import { formatDate } from '@/shared/utils';
 import type { TableColumn } from '@/shared/ui/@molecules/table/Table';
 import type { Content } from '@/entities/content/types';
 import type { BadgeStatus } from '@/shared/ui/@atoms/status-badge/StatusBadge';
@@ -18,16 +19,6 @@ const mapStatusToBadge = (content: Content): BadgeStatus => {
   if (content.publish_status === 'scheduled') return 'scheduled';
   if (content.publish_status === 'draft') return 'draft';
   return content.status;
-};
-
-const formatDate = (dateString?: string) => {
-  if (!dateString) return '-';
-  const date = new Date(dateString);
-  return date.toLocaleDateString('ko-KR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
 };
 
 export default function ContentTable({

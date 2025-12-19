@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { css } from '@emotion/react';
 import { Table, StatusBadge, Pagination } from '@/shared/ui';
 import { colors } from '@/shared/ui/theme';
+import { formatDateWithTime } from '@/shared/utils';
 import type { TableColumn } from '@/shared/ui/@molecules/table/Table';
 import type { Notification, SendStatus } from '@/entities/alarm/types';
 import type { BadgeStatus } from '@/shared/ui/@atoms/status-badge/StatusBadge';
@@ -16,18 +17,6 @@ interface AlarmTableProps {
 
 const mapSendStatusToBadge = (status: SendStatus): BadgeStatus => {
   return status as BadgeStatus;
-};
-
-const formatDate = (dateString?: string) => {
-  if (!dateString) return '-';
-  const date = new Date(dateString);
-  return date.toLocaleDateString('ko-KR', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
 };
 
 export default function AlarmTable({
@@ -68,7 +57,7 @@ export default function AlarmTable({
       header: '발송일시',
       width: '160px',
       render: (notification) =>
-        formatDate(notification.sent_at || notification.scheduled_at),
+        formatDateWithTime(notification.sent_at || notification.scheduled_at),
     },
     {
       key: 'send_status',
