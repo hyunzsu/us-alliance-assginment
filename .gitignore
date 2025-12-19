@@ -27,3 +27,8 @@ dist-ssr
 
 # MCP config (contains API keys)
 .mcp.json
+
+# Docs
+docs/
+
+Claude.md
