@@ -1,36 +1,38 @@
-import { InputHTMLAttributes } from 'react';
+import { InputHTMLAttributes, forwardRef } from 'react';
 import { css, SerializedStyles } from '@emotion/react';
 import { colors } from '../../theme';
 
-export interface RadioButtonProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  label?: string;
+export interface RadioButtonProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   overrideCss?: SerializedStyles;
 }
 
-export default function RadioButton({
-  label,
-  overrideCss,
-  disabled,
-  ...props
-}: RadioButtonProps) {
-  return (
-    <label css={[containerStyles, disabled && disabledStyles, overrideCss]}>
-      <input
-        type="radio"
-        css={inputStyles}
-        disabled={disabled}
-        {...props}
-      />
-      <span css={radioStyles} />
-      {label && <span css={labelStyles}>{label}</span>}
-    </label>
-  );
-}
+const RadioButton = forwardRef<HTMLInputElement, RadioButtonProps>(
+  ({ overrideCss, disabled, ...props }, ref) => {
+    return (
+      <label
+        css={[containerStyles, disabled && disabledStyles, overrideCss]}
+      >
+        <input
+          ref={ref}
+          type='radio'
+          css={inputStyles}
+          disabled={disabled}
+          {...props}
+        />
+        <span css={radioStyles} />
+      </label>
+    );
+  }
+);
+
+RadioButton.displayName = 'RadioButton';
+
+export default RadioButton;
 
 const containerStyles = css({
   display: 'inline-flex',
   alignItems: 'center',
-  gap: '8px',
   cursor: 'pointer',
   userSelect: 'none',
 });
@@ -65,32 +67,23 @@ const radioStyles = css({
     width: '8px',
     height: '8px',
     borderRadius: '50%',
-    backgroundColor: colors.primary,
+    backgroundColor: colors.blueGreen80,
     transition: 'transform 0.2s',
   },
 
   'input:checked + &': {
-    borderColor: colors.primary,
+    borderColor: colors.blueGreen80,
   },
 
   'input:checked + &::after': {
     transform: 'translate(-50%, -50%) scale(1)',
   },
 
-  'input:focus + &': {
-    boxShadow: `0 0 0 2px ${colors.primaryLight}`,
-  },
-
-  'label:hover &': {
-    borderColor: colors.grey400,
-  },
-
-  'input:checked + label:hover &': {
+  'input:hover:not(:disabled) + &': {
     borderColor: colors.blueGreen80,
   },
-});
 
-const labelStyles = css({
-  fontSize: '14px',
-  color: colors.dark,
+  'input:focus + &': {
+    boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
+  },
 });

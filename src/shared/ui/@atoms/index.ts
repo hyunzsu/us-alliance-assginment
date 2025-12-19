@@ -16,8 +16,5 @@ export type { DropdownProps, DropdownOption } from './dropdown';
 export { StatusBadge } from './status-badge';
 export type { StatusBadgeProps, BadgeStatus } from './status-badge';
 
-export { ChipTag } from './chip-tag';
-export type { ChipTagProps } from './chip-tag';
-
 export { RadioButton } from './radio-button';
 export type { RadioButtonProps } from './radio-button';

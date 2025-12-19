@@ -2,24 +2,25 @@ import { InputHTMLAttributes, forwardRef } from 'react';
 import { css, SerializedStyles } from '@emotion/react';
 import { colors } from '../../theme';
 
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
+export interface CheckboxProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   overrideCss?: SerializedStyles;
-  label?: string;
 }
 
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ overrideCss, label, disabled, ...props }, ref) => {
+  ({ overrideCss, disabled, ...props }, ref) => {
     return (
-      <label css={[containerStyles, disabled && disabledContainerStyles, overrideCss]}>
+      <label
+        css={[containerStyles, disabled && disabledContainerStyles, overrideCss]}
+      >
         <input
           ref={ref}
-          type="checkbox"
+          type='checkbox'
           css={inputStyles}
           disabled={disabled}
           {...props}
         />
         <span css={checkboxStyles} />
-        {label && <span css={labelStyles}>{label}</span>}
       </label>
     );
   }
@@ -32,7 +33,6 @@ export default Checkbox;
 const containerStyles = css({
   display: 'inline-flex',
   alignItems: 'center',
-  gap: '8px',
   cursor: 'pointer',
   userSelect: 'none',
 });
@@ -54,13 +54,13 @@ const checkboxStyles = css({
   width: '20px',
   height: '20px',
   border: `2px solid ${colors.grey300}`,
-  borderRadius: '4px',
+  borderRadius: '6px',
   backgroundColor: colors.white,
   transition: 'all 0.2s ease',
 
   'input:checked + &': {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: colors.blueGreen80,
+    borderColor: colors.blueGreen80,
 
     '&::after': {
       content: '""',
@@ -76,15 +76,10 @@ const checkboxStyles = css({
   },
 
   'input:hover:not(:disabled) + &': {
-    borderColor: colors.primary,
+    borderColor: colors.blueGreen80,
   },
 
   'input:focus + &': {
-    boxShadow: `0 0 0 2px ${colors.primaryLight}`,
+    boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
   },
-});
-
-const labelStyles = css({
-  fontSize: '14px',
-  color: colors.blueGrey300,
 });

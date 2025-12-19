@@ -27,13 +27,13 @@ export default function SubHeader({
       <div css={leftStyles}>
         {showBackButton && (
           <button css={backButtonStyles} onClick={handleBack}>
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
               <path
-                d="M12.5 15L7.5 10L12.5 5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+                d='M12.5 15L7.5 10L12.5 5'
+                stroke='currentColor'
+                strokeWidth='1.5'
+                strokeLinecap='round'
+                strokeLinejoin='round'
               />
             </svg>
           </button>
@@ -68,8 +68,7 @@ const backButtonStyles = css({
   height: '36px',
   padding: 0,
   background: 'none',
-  border: `1px solid ${colors.grey300}`,
-  borderRadius: 'var(--radius-md)',
+  borderRadius: '8px',
   cursor: 'pointer',
   color: colors.grey500,
   transition: 'all 0.2s',
