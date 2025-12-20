@@ -4,10 +4,10 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { css } from '@emotion/react';
-import { SubHeader, Input, Textarea, Button, RadioButton, Dropdown, ConfirmModal } from '@/shared/ui';
+import { SubHeader, Input, Button, RadioButton, Dropdown, ConfirmModal } from '@/shared/ui';
 import { colors } from '@/shared/ui/theme';
 import { useCreateNotification } from '../api';
-import { useContentList } from '@/features/content/list/api';
+import { useContentOptions } from '@/features/content/list/api';
 import type { AlarmType } from '@/entities/alarm/types';
 
 const alarmSchema = z.object({
@@ -27,7 +27,7 @@ export default function AlarmForm() {
   const [alarmType, setAlarmType] = useState<AlarmType>(contentIdFromUrl ? 'content' : 'general');
 
   const createNotification = useCreateNotification();
-  const { data: contentData } = useContentList(1, 100);
+  const { data: contentData } = useContentOptions();
 
   const {
     control,
@@ -148,7 +148,7 @@ export default function AlarmForm() {
                 <Dropdown
                   options={contentOptions}
                   value={field.value || ''}
-                  onChange={(e) => field.onChange(e.target.value)}
+                  onChange={field.onChange}
                   size="large"
                 />
               </div>

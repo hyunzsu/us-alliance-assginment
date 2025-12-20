@@ -5,10 +5,11 @@ import { colors } from '../../theme';
 export interface RadioButtonProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   overrideCss?: SerializedStyles;
+  label?: string;
 }
 
 const RadioButton = forwardRef<HTMLInputElement, RadioButtonProps>(
-  ({ overrideCss, disabled, ...props }, ref) => {
+  ({ overrideCss, disabled, label, ...props }, ref) => {
     return (
       <label
         css={[containerStyles, disabled && disabledStyles, overrideCss]}
@@ -21,6 +22,7 @@ const RadioButton = forwardRef<HTMLInputElement, RadioButtonProps>(
           {...props}
         />
         <span css={radioStyles} />
+        {label && <span css={labelStyles}>{label}</span>}
       </label>
     );
   }
@@ -86,4 +88,10 @@ const radioStyles = css({
   'input:focus + &': {
     boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
   },
+});
+
+const labelStyles = css({
+  marginLeft: '8px',
+  fontSize: '14px',
+  color: colors.dark,
 });

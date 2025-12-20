@@ -1,4 +1,4 @@
-import { SelectHTMLAttributes, forwardRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { css, SerializedStyles } from '@emotion/react';
 import { colors } from '../../theme';
 
@@ -7,55 +7,101 @@ export interface DropdownOption {
   label: string;
 }
 
-export interface DropdownProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
+export interface DropdownProps {
   overrideCss?: SerializedStyles;
   size?: 'medium' | 'large';
   options: DropdownOption[];
   placeholder?: string;
   isError?: boolean;
   label?: string;
+  disabled?: boolean;
+  value?: string;
+  onChange?: (value: string) => void;
+  name?: string;
 }
 
-const Dropdown = forwardRef<HTMLSelectElement, DropdownProps>(
-  (
-    {
-      overrideCss,
-      size = 'large',
-      options,
-      placeholder = '선택해주세요',
-      isError = false,
-      label,
-      disabled,
-      ...props
+export default function Dropdown({
+  overrideCss,
+  size = 'large',
+  options,
+  placeholder = '선택해주세요',
+  isError = false,
+  label,
+  disabled,
+  value,
+  onChange,
+  name,
+}: DropdownProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const selectedOption = options.find((opt) => opt.value === value);
+
+  // 외부 클릭 시 닫기
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const handleToggle = useCallback(() => {
+    if (!disabled) {
+      setIsOpen((prev) => !prev);
+    }
+  }, [disabled]);
+
+  const handleSelect = useCallback(
+    (optionValue: string) => {
+      onChange?.(optionValue);
+      setIsOpen(false);
     },
-    ref
-  ) => {
-    return (
-      <div css={wrapperStyles}>
-        {label && <label css={labelStyles}>{label}</label>}
-        <div css={selectWrapperStyles}>
-          <select
-            ref={ref}
-            {...props}
-            css={[
-              selectStyles,
-              sizeStyles[size],
-              isError && errorStyles,
-              disabled && disabledStyles,
-              overrideCss,
-            ]}
-            disabled={disabled}
-          >
-            <option value="" disabled>
-              {placeholder}
-            </option>
-            {options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <span css={arrowStyles}>
+    [onChange]
+  );
+
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        handleToggle();
+      }
+    },
+    [handleToggle]
+  );
+
+  return (
+    <div css={[wrapperStyles, overrideCss]} ref={dropdownRef}>
+      {label && <label css={labelStyles}>{label}</label>}
+      <div css={selectWrapperStyles}>
+        {/* Hidden input for form compatibility */}
+        <input type="hidden" name={name} value={value || ''} />
+
+        {/* Trigger Button */}
+        <button
+          type="button"
+          css={[
+            triggerStyles,
+            sizeStyles[size],
+            isError && errorStyles,
+            disabled && disabledStyles,
+            isOpen && openStyles,
+          ]}
+          onClick={handleToggle}
+          onKeyDown={handleKeyDown}
+          disabled={disabled}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+        >
+          <span css={[triggerTextStyles, !selectedOption && placeholderStyles]}>
+            {selectedOption?.label || placeholder}
+          </span>
+          <span css={[arrowStyles, isOpen && arrowOpenStyles]}>
             <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
               <path
                 d="M1 1.5L6 6.5L11 1.5"
@@ -66,15 +112,35 @@ const Dropdown = forwardRef<HTMLSelectElement, DropdownProps>(
               />
             </svg>
           </span>
-        </div>
+        </button>
+
+        {/* Dropdown Menu */}
+        {isOpen && (
+          <ul css={menuStyles} role="listbox">
+            {options.map((option) => (
+              <li
+                key={option.value}
+                css={[optionStyles, option.value === value && selectedOptionStyles]}
+                onClick={() => handleSelect(option.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleSelect(option.value);
+                  }
+                }}
+                role="option"
+                aria-selected={option.value === value}
+                tabIndex={0}
+              >
+                {option.label}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-    );
-  }
-);
-
-Dropdown.displayName = 'Dropdown';
-
-export default Dropdown;
+    </div>
+  );
+}
 
 const wrapperStyles = css({
   display: 'flex',
@@ -94,17 +160,20 @@ const selectWrapperStyles = css({
   width: '100%',
 });
 
-const selectStyles = css({
+const triggerStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
   width: '100%',
-  padding: '0 36px 0 12px',
+  padding: '0 12px',
   border: `1px solid ${colors.grey300}`,
-  borderRadius: 'var(--radius-md)',
+  borderRadius: '8px',
   backgroundColor: colors.white,
   color: colors.dark,
   fontSize: '14px',
   cursor: 'pointer',
-  appearance: 'none',
   transition: 'all 0.2s ease',
+  textAlign: 'left',
 
   '&:hover': {
     borderColor: colors.grey400,
@@ -112,9 +181,14 @@ const selectStyles = css({
 
   '&:focus': {
     outline: 'none',
-    borderColor: colors.primary,
-    boxShadow: `0 0 0 2px ${colors.primaryLight}`,
+    borderColor: colors.blueGreen70,
+    boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
   },
+});
+
+const openStyles = css({
+  borderColor: colors.blueGreen70,
+  boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
 });
 
 const sizeStyles: Record<NonNullable<DropdownProps['size']>, SerializedStyles> = {
@@ -125,6 +199,17 @@ const sizeStyles: Record<NonNullable<DropdownProps['size']>, SerializedStyles> =
     height: '48px',
   }),
 };
+
+const triggerTextStyles = css({
+  flex: 1,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
+
+const placeholderStyles = css({
+  color: colors.grey400,
+});
 
 const errorStyles = css({
   borderColor: colors.red100,
@@ -141,10 +226,54 @@ const disabledStyles = css({
 });
 
 const arrowStyles = css({
-  position: 'absolute',
-  right: '12px',
-  top: '50%',
-  transform: 'translateY(-50%)',
-  pointerEvents: 'none',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
   color: colors.grey500,
+  transition: 'transform 0.2s ease',
+  flexShrink: 0,
+});
+
+const arrowOpenStyles = css({
+  transform: 'rotate(180deg)',
+});
+
+const menuStyles = css({
+  position: 'absolute',
+  top: 'calc(100% + 4px)',
+  left: 0,
+  right: 0,
+  maxHeight: '240px',
+  overflowY: 'auto',
+  backgroundColor: colors.white,
+  border: `1px solid ${colors.grey200}`,
+  borderRadius: '8px',
+  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+  zIndex: 100,
+  padding: '4px 0',
+  margin: 0,
+  listStyle: 'none',
+});
+
+const optionStyles = css({
+  padding: '10px 12px',
+  fontSize: '14px',
+  color: colors.blueGrey300,
+  cursor: 'pointer',
+  transition: 'background-color 0.15s ease',
+
+  '&:hover': {
+    backgroundColor: colors.blueGreen10,
+  },
+
+  '&:focus': {
+    outline: 'none',
+    backgroundColor: colors.blueGreen10,
+  },
+});
+
+const selectedOptionStyles = css({
+  backgroundColor: colors.blueGreen10,
+  color: colors.blueGreen90,
+  fontWeight: 500,
 });
