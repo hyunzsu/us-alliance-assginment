@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ReactNode } from 'react';
 import { useAuth } from '@/entities/user/hooks';
 import { getAccessToken } from '@/shared/utils';
@@ -39,7 +39,7 @@ export default function AppRouter() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
 
-        {/* Protected routes */}
+        {/* Protected routes with Header */}
         <Route
           element={
             <ProtectedRoute>
@@ -49,9 +49,19 @@ export default function AppRouter() {
         >
           <Route path="/" element={<Navigate to="/contents" replace />} />
           <Route path="/contents" element={<ContentsListPage />} />
+          <Route path="/alarm" element={<AlarmListPage />} />
+        </Route>
+
+        {/* Protected routes without Header */}
+        <Route
+          element={
+            <ProtectedRoute>
+              <Outlet />
+            </ProtectedRoute>
+          }
+        >
           <Route path="/contents/write" element={<ContentsWritePage />} />
           <Route path="/contents/:id/edit" element={<ContentsEditPage />} />
-          <Route path="/alarm" element={<AlarmListPage />} />
           <Route path="/alarm/write" element={<AlarmWritePage />} />
         </Route>
 

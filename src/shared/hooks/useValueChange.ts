@@ -4,11 +4,11 @@ import { useCallback, useState, ChangeEvent } from 'react';
  * Input, Textarea 등에서 값 변경 시 내부 상태를 업데이트하고,
  * 리셋 시 내부 상태를 초기화하는 훅
  */
-export const useValueChange = (
+export const useValueChange = <
+  T extends HTMLInputElement | HTMLTextAreaElement = HTMLInputElement
+>(
   value: string,
-  onChange?: (
-    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => void,
+  onChange?: (event: ChangeEvent<T>) => void,
   onReset?: () => void
 ) => {
   const safeValue = value ?? '';
@@ -32,13 +32,13 @@ export const useValueChange = (
       const syntheticResetEvent = {
         target: { value: '' },
         currentTarget: { value: '' },
-      } as ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
+      } as ChangeEvent<T>;
       onChange(syntheticResetEvent);
     }
   }, [onReset, onChange]);
 
   const handleChange = useCallback(
-    (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    (e: ChangeEvent<T>) => {
       setInternalValue(e.target.value);
       if (onChange) {
         onChange(e);

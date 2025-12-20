@@ -42,14 +42,15 @@ export interface ContentSchedulePayload {
 }
 
 export const CATEGORY_OPTIONS = [
-  { value: 'giants', label: '자이언츠' },
-  { value: 'realEstate', label: '부동산' },
-  { value: 'investment', label: '투자' },
-  { value: 'manis', label: '마니스' },
-  { value: 'economicReport', label: '경제리포트' },
-  { value: 'foreignStocks', label: '해외주식' },
-  { value: 'beginnerInvesting', label: '생초보배' },
-  { value: 'valueEconomy', label: '가치경제' },
-  { value: 'propertyTax', label: '재산세금' },
-  { value: 'privateConsignment', label: '민간위탁' },
+  { value: 'secondaryBattery', label: '2차전지' },
+  { value: 'macroEconomics', label: '거시경제' },
+  { value: 'economicTheory', label: '경제원론' },
+  { value: 'domesticStock', label: '국내주식' },
+  { value: 'companyAnalysis', label: '기업분석' },
+  { value: 'safeAsset', label: '안전자산' },
+  { value: 'cryptoCurrency', label: '암호화폐' },
+  { value: 'investmentTech', label: '재테크' },
+  { value: 'realty', label: '부동산' },
+  { value: 'investmentTechnique', label: '투자기법' },
+  { value: 'foreignStock', label: '해외주식' },
 ];
