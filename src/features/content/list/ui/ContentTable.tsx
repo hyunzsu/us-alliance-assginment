@@ -1,19 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { css } from '@emotion/react';
+import { useAtom, useAtomValue } from 'jotai';
 import { Table, StatusBadge, Button, Pagination } from '@/shared/ui';
 import { colors } from '@/shared/ui/theme';
 import { formatDate } from '@/shared/utils';
 import type { TableColumn } from '@/shared/ui/@molecules/table/Table';
 import type { Content } from '@/entities/content/types';
 import type { BadgeStatus } from '@/shared/ui/@atoms/status-badge/StatusBadge';
-
-interface ContentTableProps {
-  contents: Content[];
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-  isLoading?: boolean;
-}
+import { useContentList } from '../api';
+import { contentPageAtom, contentItemsAtom } from '../store';
 
 const mapStatusToBadge = (content: Content): BadgeStatus => {
   if (content.publish_status === 'scheduled') return 'scheduled';
@@ -21,14 +16,13 @@ const mapStatusToBadge = (content: Content): BadgeStatus => {
   return content.status;
 };
 
-export default function ContentTable({
-  contents,
-  currentPage,
-  totalPages,
-  onPageChange,
-  isLoading,
-}: ContentTableProps) {
+export default function ContentTable() {
   const navigate = useNavigate();
+  const { data, isLoading } = useContentList();
+  const [currentPage, setCurrentPage] = useAtom(contentPageAtom);
+  const itemsPerPage = useAtomValue(contentItemsAtom);
+
+  const totalPages = data ? Math.ceil(data.total / itemsPerPage) : 0;
 
   const handleRowClick = (content: Content) => {
     navigate(`/contents/${content.id}/edit`);
@@ -44,7 +38,7 @@ export default function ContentTable({
       key: 'id',
       header: '번호',
       width: '80px',
-      render: (_, index) => (currentPage - 1) * 10 + index + 1,
+      render: (_, index) => (currentPage - 1) * itemsPerPage + index + 1,
     },
     {
       key: 'title',
@@ -85,7 +79,7 @@ export default function ContentTable({
     <div>
       <Table
         columns={columns}
-        data={contents}
+        data={data?.contents || []}
         keyExtractor={(content) => content.id}
         onRowClick={handleRowClick}
         emptyMessage="콘텐츠가 없습니다."
@@ -93,7 +87,7 @@ export default function ContentTable({
       <Pagination
         currentPage={currentPage}
         totalPages={totalPages}
-        onPageChange={onPageChange}
+        onPageChange={setCurrentPage}
       />
     </div>
   );
