@@ -8,6 +8,7 @@ export const colors = {
   blueGreen100: '#005A4A',
 
   // Error (Red)
+  red10: '#FFF4F4',
   red100: '#ED3738',
 
   // Dark
@@ -28,6 +29,10 @@ export const colors = {
   // Neutral
   white: '#FFFFFF',
   black: '#000000',
+
+  // Yellow
+  yellow10: '#FFF9F0',
+  yellow100: '#FEA82F',
 
   // Gradient
   gradient200Start: '#00D063',
