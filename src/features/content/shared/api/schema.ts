@@ -6,7 +6,7 @@ export const publishOptionSchema = z
     scheduledDate: z.string().optional(),
     scheduledTime: z.string().optional(),
     sendNotification: z.enum(['send', 'skip']),
-    targetType: z.enum(['all', 'followers', 'membership']),
+    targetType: z.enum(['all', 'follower', 'member']),
     useContentTitle: z.boolean(),
     notificationTitle: z.string().optional(),
   })

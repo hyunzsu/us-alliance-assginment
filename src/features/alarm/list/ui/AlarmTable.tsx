@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { css } from '@emotion/react';
 import { Table, StatusBadge, Pagination } from '@/shared/ui';
 import { colors } from '@/shared/ui/theme';
-import { formatDateWithTime } from '@/shared/utils';
+import { formatDateTimeForAlarm } from '@/shared/utils';
 import type { TableColumn } from '@/shared/ui/@molecules/table/Table';
 import type { Notification, SendStatus } from '@/entities/alarm/types';
 import type { BadgeStatus } from '@/shared/ui/@atoms/status-badge/StatusBadge';
@@ -41,23 +41,29 @@ export default function AlarmTable({
     },
     {
       key: 'title',
-      header: '알림 제목',
+      header: '제목',
       render: (notification) => (
         <span css={titleStyles}>{notification.title}</span>
       ),
     },
     {
-      key: 'content_title',
-      header: '연결된 콘텐츠',
-      width: '200px',
-      render: (notification) => notification.content_title || '-',
+      key: 'success_count',
+      header: '발송 성공',
+      width: '100px',
+      render: (notification) => notification.stats?.success_count ?? '-',
     },
     {
-      key: 'sent_at',
-      header: '발송일시',
+      key: 'failure_count',
+      header: '발송 실패',
+      width: '100px',
+      render: (notification) => notification.stats?.failure_count ?? '-',
+    },
+    {
+      key: 'scheduled_at',
+      header: '발송 날짜',
       width: '160px',
       render: (notification) =>
-        formatDateWithTime(notification.sent_at || notification.scheduled_at),
+        formatDateTimeForAlarm(notification.sent_at || notification.scheduled_at),
     },
     {
       key: 'send_status',

@@ -23,7 +23,7 @@ export interface PublishOptionModalProps {
     scheduled_at?: string;
     notification_title?: string;
     send_notification: boolean;
-    target_type?: 'all' | 'followers' | 'membership';
+    target_type?: 'all' | 'follower' | 'member';
   }) => void;
   isLoading?: boolean;
   contentTitle?: string;
@@ -270,16 +270,16 @@ export default function PublishOptionModal({
                         />
                         <RadioButton
                           name='targetType'
-                          value='followers'
-                          checked={field.value === 'followers'}
-                          onChange={() => field.onChange('followers')}
+                          value='follower'
+                          checked={field.value === 'follower'}
+                          onChange={() => field.onChange('follower')}
                           label='팔로워'
                         />
                         <RadioButton
                           name='targetType'
-                          value='membership'
-                          checked={field.value === 'membership'}
-                          onChange={() => field.onChange('membership')}
+                          value='member'
+                          checked={field.value === 'member'}
+                          onChange={() => field.onChange('member')}
                           label='멤버십'
                         />
                       </div>

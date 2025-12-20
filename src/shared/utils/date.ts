@@ -69,3 +69,18 @@ export const formatScheduledDateTime = (date: string, time: string): string => {
 
   return `${year}년 ${month}월 ${day}일 ${hour}시 ${minute}분`;
 };
+
+/**
+ * 날짜+시간을 "2024.03.11 14:43" 형식으로 포맷 (알람 목록용)
+ */
+export const formatDateTimeForAlarm = (dateString?: string): string => {
+  if (!dateString) return '-';
+  const d = new Date(dateString);
+  const yyyy = d.getFullYear();
+  const MM = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const HH = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+
+  return `${yyyy}.${MM}.${dd} ${HH}:${mm}`;
+};

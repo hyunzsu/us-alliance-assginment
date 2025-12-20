@@ -1,101 +1,76 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { css } from '@emotion/react';
-import { SubHeader, Input, Button, RadioButton, Dropdown, ConfirmModal } from '@/shared/ui';
+import { SubHeader, Input, Button, RadioButton, ConfirmModal } from '@/shared/ui';
 import { colors } from '@/shared/ui/theme';
-import { useCreateNotification } from '../api';
-import { useContentOptions } from '@/features/content/list/api';
-import type { AlarmType } from '@/entities/alarm/types';
-
-const alarmSchema = z.object({
-  title: z.string().min(1, '제목을 입력해주세요'),
-  content_id: z.string().optional(),
-  alarmType: z.enum(['general', 'content']),
-});
-
-type AlarmFormData = z.infer<typeof alarmSchema>;
+import { useModal } from '@/shared/hooks';
+import { useCreateNotification, alarmSchema, type AlarmFormData } from '../api';
 
 export default function AlarmForm() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const contentIdFromUrl = searchParams.get('contentId');
 
-  const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
-  const [alarmType, setAlarmType] = useState<AlarmType>(contentIdFromUrl ? 'content' : 'general');
+  const {
+    isModalOpen: isConfirmOpen,
+    handleModalOpen: openConfirm,
+    handleModalClose: closeConfirm,
+  } = useModal();
 
   const createNotification = useCreateNotification();
-  const { data: contentData } = useContentOptions();
 
   const {
     control,
     handleSubmit,
     watch,
-    setValue,
     formState: { errors },
   } = useForm<AlarmFormData>({
     resolver: zodResolver(alarmSchema),
     defaultValues: {
       title: '',
-      content_id: contentIdFromUrl || '',
-      alarmType: contentIdFromUrl ? 'content' : 'general',
+      targetType: 'all',
+      scheduledDate: '',
+      scheduledTime: '',
     },
   });
 
-  useEffect(() => {
-    if (contentIdFromUrl) {
-      setValue('content_id', contentIdFromUrl);
-      setValue('alarmType', 'content');
-      setAlarmType('content');
-    }
-  }, [contentIdFromUrl, setValue]);
-
-  const handleAlarmTypeChange = (type: AlarmType) => {
-    setAlarmType(type);
-    setValue('alarmType', type);
-    if (type === 'general') {
-      setValue('content_id', '');
-    }
-  };
-
-  const handleSendClick = () => {
+  const handleSendClick = useCallback(() => {
     handleSubmit(() => {
-      setIsConfirmModalOpen(true);
+      openConfirm();
     })();
-  };
+  }, [handleSubmit, openConfirm]);
 
-  const handleSend = async () => {
+  const handleSend = useCallback(() => {
     const formData = watch();
 
-    try {
-      await createNotification.mutateAsync({
-        title: formData.title,
-        content_id: alarmType === 'content' ? formData.content_id : undefined,
-        target_type: 'all',
-      });
-
-      setIsConfirmModalOpen(false);
-      navigate('/alarm');
-    } catch (error) {
-      console.error('Failed to send notification:', error);
-      alert('알림 발송에 실패했습니다.');
+    let scheduled_at: string | undefined;
+    if (formData.scheduledDate && formData.scheduledTime) {
+      scheduled_at = `${formData.scheduledDate}T${formData.scheduledTime}:00`;
     }
-  };
 
-  const contentOptions = [
-    { value: '', label: '콘텐츠를 선택해주세요' },
-    ...(contentData?.contents.map((content) => ({
-      value: content.id,
-      label: content.title,
-    })) || []),
-  ];
+    createNotification.mutate(
+      {
+        title: formData.title,
+        target_type: formData.targetType,
+        scheduled_at,
+      },
+      {
+        onSuccess: () => {
+          closeConfirm();
+          navigate('/alarm');
+        },
+        onError: (error) => {
+          console.error('Failed to send notification:', error);
+          alert('알림 발송에 실패했습니다.');
+        },
+      }
+    );
+  }, [closeConfirm, createNotification, navigate, watch]);
 
   return (
     <div css={containerStyles}>
       <SubHeader
-        title="알림 발송"
+        title="알람작성"
         actions={
           <Button onClick={handleSendClick} disabled={createNotification.isPending}>
             {createNotification.isPending ? '발송 중...' : '발송하기'}
@@ -104,62 +79,91 @@ export default function AlarmForm() {
       />
 
       <form css={formStyles}>
+        {/* 대상자 */}
         <div css={fieldStyles}>
-          <label css={labelStyles}>알람 종류</label>
-          <div css={radioGroupStyles}>
-            <RadioButton
-              name="alarmType"
-              value="general"
-              checked={alarmType === 'general'}
-              onChange={() => handleAlarmTypeChange('general')}
-              label="일반"
-            />
-            <RadioButton
-              name="alarmType"
-              value="content"
-              checked={alarmType === 'content'}
-              onChange={() => handleAlarmTypeChange('content')}
-              label="콘텐츠"
-            />
-          </div>
+          <label css={labelStyles}>대상자</label>
+          <Controller
+            name="targetType"
+            control={control}
+            render={({ field }) => (
+              <div css={radioGroupStyles}>
+                <RadioButton
+                  name="targetType"
+                  value="all"
+                  checked={field.value === 'all'}
+                  onChange={() => field.onChange('all')}
+                  label="전체"
+                />
+                <RadioButton
+                  name="targetType"
+                  value="follower"
+                  checked={field.value === 'follower'}
+                  onChange={() => field.onChange('follower')}
+                  label="팔로워"
+                />
+                <RadioButton
+                  name="targetType"
+                  value="member"
+                  checked={field.value === 'member'}
+                  onChange={() => field.onChange('member')}
+                  label="멤버십"
+                />
+              </div>
+            )}
+          />
         </div>
 
+        {/* 제목 */}
         <Controller
           name="title"
           control={control}
           render={({ field }) => (
             <Input
               {...field}
-              label="알림 제목"
-              placeholder="알림 제목을 입력해주세요"
+              label="제목"
+              placeholder="알람 제목을 입력해주세요"
               isError={!!errors.title}
               errorMessage={errors.title?.message}
             />
           )}
         />
 
-        {alarmType === 'content' && (
-          <Controller
-            name="content_id"
-            control={control}
-            render={({ field }) => (
-              <div css={fieldStyles}>
-                <label css={labelStyles}>연결할 콘텐츠</label>
-                <Dropdown
-                  options={contentOptions}
-                  value={field.value || ''}
+        {/* 시간 */}
+        <div css={fieldStyles}>
+          <label css={labelStyles}>시간</label>
+          <div css={dateTimeRowStyles}>
+            <Controller
+              name="scheduledDate"
+              control={control}
+              render={({ field }) => (
+                <input
+                  type="date"
+                  value={field.value}
                   onChange={field.onChange}
-                  size="large"
+                  css={dateInputStyles}
+                  placeholder="날짜를 선택하세요"
                 />
-              </div>
-            )}
-          />
-        )}
+              )}
+            />
+            <Controller
+              name="scheduledTime"
+              control={control}
+              render={({ field }) => (
+                <input
+                  type="time"
+                  value={field.value}
+                  onChange={field.onChange}
+                  css={timeInputStyles}
+                />
+              )}
+            />
+          </div>
+        </div>
       </form>
 
       <ConfirmModal
-        isOpen={isConfirmModalOpen}
-        onClose={() => setIsConfirmModalOpen(false)}
+        isOpen={isConfirmOpen}
+        onClose={closeConfirm}
         onConfirm={handleSend}
         title="알림 발송"
         message="푸시 알림을 발송하시겠습니까?"
@@ -171,13 +175,18 @@ export default function AlarmForm() {
 }
 
 const containerStyles = css({
+  maxWidth: '1200px',
+  margin: '0 auto',
+  padding: '0 24px',
+  marginBottom: '300px',
   width: '100%',
 });
 
 const formStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '24px',
+  gap: '40px',
+  padding: '32px 0',
 });
 
 const fieldStyles = css({
@@ -195,4 +204,43 @@ const labelStyles = css({
 const radioGroupStyles = css({
   display: 'flex',
   gap: '24px',
+});
+
+const dateTimeRowStyles = css({
+  display: 'flex',
+  gap: '12px',
+});
+
+const dateInputStyles = css({
+  flex: 1,
+  height: '48px',
+  padding: '0 12px',
+  border: `1px solid ${colors.grey300}`,
+  borderRadius: '8px',
+  backgroundColor: colors.white,
+  color: colors.dark,
+  fontSize: '14px',
+
+  '&:focus': {
+    borderColor: colors.blueGreen70,
+    outline: 'none',
+    boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
+  },
+});
+
+const timeInputStyles = css({
+  width: '140px',
+  height: '48px',
+  padding: '0 12px',
+  border: `1px solid ${colors.grey300}`,
+  borderRadius: '8px',
+  backgroundColor: colors.white,
+  color: colors.dark,
+  fontSize: '14px',
+
+  '&:focus': {
+    borderColor: colors.blueGreen70,
+    outline: 'none',
+    boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
+  },
 });
