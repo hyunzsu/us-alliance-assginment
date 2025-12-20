@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,7 +11,12 @@ import {
   type ContentFormData,
   DEFAULT_CONTENT_FORM_VALUES,
 } from '@/entities/content';
-import { useContent, useUpdateContent, useDeleteContent, useUpdateContentStatus } from '../api';
+import {
+  useContent,
+  useUpdateContent,
+  useDeleteContent,
+  useUpdateContentStatus,
+} from '../api';
 import { ContentFormBase, ContentFormFields } from '../../shared/ui';
 
 export default function ContentEditForm() {
@@ -19,9 +24,9 @@ export default function ContentEditForm() {
   const navigate = useNavigate();
 
   const { data: content, isLoading: isContentLoading } = useContent(id!);
-  const updateContent = useUpdateContent();
-  const deleteContent = useDeleteContent();
-  const updateStatus = useUpdateContentStatus();
+  const { mutate: updateContent, isPending: isUpdatePending } = useUpdateContent();
+  const { mutate: deleteContent, isPending: isDeletePending } = useDeleteContent();
+  const { mutate: updateStatus, isPending: isStatusPending } = useUpdateContentStatus();
 
   const {
     isModalOpen: isDeleteModalOpen,
@@ -35,7 +40,11 @@ export default function ContentEditForm() {
     defaultValues: DEFAULT_CONTENT_FORM_VALUES,
   });
 
-  const { handleSubmit, reset, formState: { isDirty } } = methods;
+  const {
+    handleSubmit,
+    reset,
+    formState: { isDirty },
+  } = methods;
 
   // 콘텐츠 데이터 로드 시 폼 초기화
   useEffect(() => {
@@ -49,47 +58,64 @@ export default function ContentEditForm() {
     }
   }, [content, reset]);
 
-  const handleSave = handleSubmit(async (data) => {
+  // 저장 핸들러
+  const handleSave = useCallback(
+    (data: ContentFormData) => {
+      if (!id) return;
+
+      updateContent(
+        {
+          id,
+          title: data.title,
+          body: data.body,
+          categories: data.categories,
+          link_url: data.link_url || undefined,
+        },
+        {
+          onSuccess: () => {
+            alert('저장되었습니다.');
+          },
+          onError: (error) => {
+            console.error('Failed to save content:', error);
+            alert('저장에 실패했습니다.');
+          },
+        }
+      );
+    },
+    [id, updateContent]
+  );
+
+  // 삭제 핸들러
+  const handleDelete = useCallback(() => {
     if (!id) return;
 
-    try {
-      await updateContent.mutateAsync({
-        id,
-        title: data.title,
-        body: data.body,
-        categories: data.categories,
-        link_url: data.link_url || undefined,
-      });
-      alert('저장되었습니다.');
-    } catch (error) {
-      console.error('Failed to save content:', error);
-      alert('저장에 실패했습니다.');
-    }
-  });
+    deleteContent(id, {
+      onSuccess: () => {
+        navigate('/contents');
+      },
+      onError: (error) => {
+        console.error('Failed to delete content:', error);
+        alert('삭제에 실패했습니다.');
+      },
+    });
+  }, [id, deleteContent, navigate]);
 
-  const handleDelete = async () => {
-    if (!id) return;
-
-    try {
-      await deleteContent.mutateAsync(id);
-      navigate('/contents');
-    } catch (error) {
-      console.error('Failed to delete content:', error);
-      alert('삭제에 실패했습니다.');
-    }
-  };
-
-  const handleToggleStatus = async () => {
+  // 상태 토글 핸들러
+  const handleToggleStatus = useCallback(() => {
     if (!id || !content) return;
 
     const newStatus = content.status === 'public' ? 'private' : 'public';
-    try {
-      await updateStatus.mutateAsync({ id, status: newStatus });
-    } catch (error) {
-      console.error('Failed to update status:', error);
-      alert('상태 변경에 실패했습니다.');
-    }
-  };
+
+    updateStatus(
+      { id, status: newStatus },
+      {
+        onError: (error) => {
+          console.error('Failed to update status:', error);
+          alert('상태 변경에 실패했습니다.');
+        },
+      }
+    );
+  }, [id, content, updateStatus]);
 
   if (isContentLoading) {
     return <div css={loadingStyles}>로딩 중...</div>;
@@ -110,21 +136,22 @@ export default function ContentEditForm() {
               variant="outline"
               onClick={handleDeleteModalOpen}
               overrideCss={deleteButtonStyles}
+              disabled={isDeletePending}
             >
               삭제
             </Button>
             <Button
               variant="outline"
               onClick={handleToggleStatus}
-              disabled={updateStatus.isPending}
+              disabled={isStatusPending}
             >
               {content.status === 'public' ? '비공개로 변경' : '공개로 변경'}
             </Button>
             <Button
-              onClick={handleSave}
-              disabled={!isDirty || updateContent.isPending}
+              onClick={handleSubmit(handleSave)}
+              disabled={!isDirty || isUpdatePending}
             >
-              {updateContent.isPending ? '저장 중...' : '저장'}
+              {isUpdatePending ? '저장 중...' : '저장'}
             </Button>
           </div>
         }
