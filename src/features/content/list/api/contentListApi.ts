@@ -1,41 +1,37 @@
 import { useQuery } from '@tanstack/react-query';
+import { useAtomValue } from 'jotai';
 import { defaultAxios } from '@/shared/api';
-import type { ContentListResponse } from '@/entities/content/types';
+import type { ContentListResponse } from '@/entities/content';
+import { contentQueryStringAtom } from '../store';
 
-interface ContentListParams {
-  page: number;
-  limit: number;
-  status?: string;
-  category?: string;
-}
-
-const fetchContentList = async ({
-  page,
-  limit,
-  status,
-  category,
-}: ContentListParams): Promise<ContentListResponse> => {
-  const params = new URLSearchParams({
-    page: String(page),
-    limit: String(limit),
-  });
-
-  if (status) params.append('status', status);
-  if (category) params.append('category', category);
-
-  const res = await defaultAxios.get(`/contents?${params}`);
+/**
+ * 콘텐츠 목록 조회 API
+ */
+const fetchContentList = async (queryString: string): Promise<ContentListResponse> => {
+  const res = await defaultAxios.get(`/contents${queryString}`);
   return res.data;
 };
 
-export const useContentList = (
-  page: number,
-  limit: number,
-  status?: string,
-  category?: string
-) => {
+/**
+ * 콘텐츠 목록 조회 (페이지네이션 + 필터 - atom 기반)
+ */
+export const useContentList = () => {
+  const queryString = useAtomValue(contentQueryStringAtom);
+
   return useQuery({
-    queryKey: ['content-list', page, limit, status, category],
-    queryFn: () => fetchContentList({ page, limit, status, category }),
-    staleTime: 30000,
+    queryKey: ['content-list', queryString],
+    queryFn: () => fetchContentList(queryString),
+    placeholderData: (previousData) => previousData,
+  });
+};
+
+/**
+ * 콘텐츠 옵션 목록 조회 (드롭다운용 - 전체 목록)
+ */
+export const useContentOptions = () => {
+  return useQuery({
+    queryKey: ['content-options'],
+    queryFn: () => fetchContentList('?page=1&limit=100'),
+    staleTime: 60000,
   });
 };

@@ -1,1 +1,1 @@
-export { useContentList } from './contentListApi';
+export { useContentList, useContentOptions } from './contentListApi';
