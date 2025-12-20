@@ -1,18 +1,28 @@
 import { css, SerializedStyles } from '@emotion/react';
 import { colors } from '../../theme';
 
-export type BadgeStatus = 'public' | 'private' | 'scheduled' | 'draft' | 'sent' | 'pending' | 'failed';
+export type BadgeStatus =
+  | 'public'
+  | 'private'
+  | 'scheduled'
+  | 'draft'
+  | 'sent'
+  | 'pending'
+  | 'failed';
 
 export interface StatusBadgeProps {
   status: BadgeStatus;
   overrideCss?: SerializedStyles;
 }
 
-const statusConfig: Record<BadgeStatus, { label: string; color: string; bgColor: string }> = {
+const statusConfig: Record<
+  BadgeStatus,
+  { label: string; color: string; bgColor: string }
+> = {
   public: {
     label: '공개',
-    color: colors.primary,
-    bgColor: colors.primaryLight,
+    color: colors.blueGreen70,
+    bgColor: colors.blueGreen10,
   },
   private: {
     label: '비공개',
@@ -21,8 +31,8 @@ const statusConfig: Record<BadgeStatus, { label: string; color: string; bgColor:
   },
   scheduled: {
     label: '예약',
-    color: '#7C3AED',
-    bgColor: '#F5F3FF',
+    color: colors.yellow100,
+    bgColor: colors.yellow10,
   },
   draft: {
     label: '임시저장',
@@ -30,19 +40,19 @@ const statusConfig: Record<BadgeStatus, { label: string; color: string; bgColor:
     bgColor: colors.grey100,
   },
   sent: {
-    label: '발송완료',
-    color: colors.primary,
-    bgColor: colors.primaryLight,
+    label: '발송',
+    color: colors.blueGreen70,
+    bgColor: colors.blueGreen10,
   },
   pending: {
-    label: '대기중',
+    label: '미발송',
     color: colors.grey500,
     bgColor: colors.grey100,
   },
   failed: {
     label: '실패',
     color: colors.red100,
-    bgColor: 'rgba(237, 55, 56, 0.1)',
+    bgColor: colors.red10,
   },
 };
 
@@ -60,18 +70,29 @@ export default function StatusBadge({ status, overrideCss }: StatusBadgeProps) {
         overrideCss,
       ]}
     >
+      <span
+        css={css({
+          width: '6px',
+          height: '6px',
+          borderRadius: '50%',
+          backgroundColor: config.color,
+        })}
+      />
       {config.label}
     </span>
   );
 }
 
 const badgeStyles = css({
+  width: '44px',
+  height: '24px',
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  padding: '4px 8px',
-  borderRadius: '4px',
+  gap: '2px',
+  padding: '6px',
+  borderRadius: '8px',
   fontSize: '12px',
-  fontWeight: 500,
+  fontWeight: 600,
   whiteSpace: 'nowrap',
 });
