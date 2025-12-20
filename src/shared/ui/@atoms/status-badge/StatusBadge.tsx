@@ -84,13 +84,12 @@ export default function StatusBadge({ status, overrideCss }: StatusBadgeProps) {
 }
 
 const badgeStyles = css({
-  width: '44px',
   height: '24px',
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: '2px',
-  padding: '6px',
+  gap: '4px',
+  padding: '6px 8px',
   borderRadius: '8px',
   fontSize: '12px',
   fontWeight: 600,

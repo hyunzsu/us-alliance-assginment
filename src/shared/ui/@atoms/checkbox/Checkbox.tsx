@@ -5,10 +5,11 @@ import { colors } from '../../theme';
 export interface CheckboxProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   overrideCss?: SerializedStyles;
+  label?: string;
 }
 
 const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
-  ({ overrideCss, disabled, ...props }, ref) => {
+  ({ overrideCss, disabled, label, ...props }, ref) => {
     return (
       <label
         css={[containerStyles, disabled && disabledContainerStyles, overrideCss]}
@@ -21,6 +22,7 @@ const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
           {...props}
         />
         <span css={checkboxStyles} />
+        {label && <span css={labelStyles}>{label}</span>}
       </label>
     );
   }
@@ -82,4 +84,10 @@ const checkboxStyles = css({
   'input:focus + &': {
     boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
   },
+});
+
+const labelStyles = css({
+  marginLeft: '8px',
+  fontSize: '14px',
+  color: colors.dark,
 });

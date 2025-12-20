@@ -12,8 +12,7 @@ import {
   DEFAULT_CONTENT_FORM_VALUES,
 } from '@/entities/content';
 import { useCreateAndPublish, type DraftData } from '../api';
-import { ContentFormBase, ContentFormFields } from '../../shared/ui';
-import PublishOptionModal from './PublishOptionModal';
+import { ContentFormBase, ContentFormFields, PublishOptionModal } from '../../shared/ui';
 
 // 초기 draft 데이터 로드 (동기)
 const getInitialDraftValues = (): ContentFormData | undefined => {
@@ -147,6 +146,7 @@ export default function ContentForm() {
         onClose={handlePublishModalClose}
         onPublish={handlePublish}
         isLoading={isPending}
+        contentTitle={methods.getValues('title')}
       />
     </>
   );
