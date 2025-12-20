@@ -140,7 +140,10 @@ export default function AlarmForm() {
                   type="date"
                   value={field.value}
                   onChange={field.onChange}
-                  css={dateInputStyles}
+                  css={[
+                    dateInputStyles,
+                    (errors.scheduledDate || errors.scheduledTime) && errorInputStyles,
+                  ]}
                   placeholder="날짜를 선택하세요"
                 />
               )}
@@ -153,11 +156,19 @@ export default function AlarmForm() {
                   type="time"
                   value={field.value}
                   onChange={field.onChange}
-                  css={timeInputStyles}
+                  css={[
+                    timeInputStyles,
+                    (errors.scheduledDate || errors.scheduledTime) && errorInputStyles,
+                  ]}
                 />
               )}
             />
           </div>
+          {(errors.scheduledDate || errors.scheduledTime) && (
+            <span css={errorMessageStyles}>
+              {errors.scheduledDate?.message || errors.scheduledTime?.message}
+            </span>
+          )}
         </div>
       </form>
 
@@ -243,4 +254,19 @@ const timeInputStyles = css({
     outline: 'none',
     boxShadow: `0 0 0 2px ${colors.blueGreen20}`,
   },
+});
+
+const errorInputStyles = css({
+  borderColor: colors.red100,
+
+  '&:focus': {
+    borderColor: colors.red100,
+    boxShadow: `0 0 0 2px rgba(237, 55, 56, 0.1)`,
+  },
+});
+
+const errorMessageStyles = css({
+  fontSize: '12px',
+  color: colors.red100,
+  marginTop: '4px',
 });

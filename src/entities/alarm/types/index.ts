@@ -1,6 +1,5 @@
 export type SendStatus = 'pending' | 'sent' | 'failed';
 export type TargetType = 'all' | 'follower' | 'member';
-export type AlarmType = 'general' | 'content';
 
 export interface NotificationStats {
   success_count: number;
@@ -33,8 +32,4 @@ export interface CreateNotificationPayload {
   content_id?: string;
   target_type: TargetType;
   scheduled_at?: string;
-}
-
-export interface UpdateNotificationPayload extends CreateNotificationPayload {
-  id: string;
 }

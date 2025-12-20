@@ -29,18 +29,6 @@ export interface CreateContentPayload {
   link_url?: string;
 }
 
-export interface UpdateContentPayload extends CreateContentPayload {
-  id: string;
-}
-
-export interface ContentStatusPayload {
-  status: ContentStatus;
-}
-
-export interface ContentSchedulePayload {
-  scheduled_at: string;
-}
-
 export const CATEGORY_OPTIONS = [
   { value: 'secondaryBattery', label: '2차전지' },
   { value: 'macroEconomics', label: '거시경제' },
