@@ -11,9 +11,14 @@ import { useContentList } from '../api';
 import { contentPageAtom, contentItemsAtom } from '../store';
 
 const mapStatusToBadge = (content: Content): BadgeStatus => {
+  // 예약 발행
   if (content.publish_status === 'scheduled') return 'scheduled';
-  if (content.publish_status === 'draft') return 'draft';
-  return content.status;
+  // 비공개는 publish_status와 관계없이 비공개 표시
+  if (content.status === 'private') return 'private';
+  // 공개 상태이면서 발행됨
+  if (content.publish_status === 'published') return 'public';
+  // 그 외(draft)는 임시저장
+  return 'draft';
 };
 
 export default function ContentTable() {
