@@ -1,5 +1,23 @@
 /**
- * 날짜를 "2025. 12. 20." 형식으로 포맷 (목록용)
+ * 날짜를 "yy.MM.dd" + "HH:mm" 형식으로 포맷 (목록용 - 두 줄)
+ */
+export const formatDateForList = (dateString?: string): { date: string; time: string } | null => {
+  if (!dateString) return null;
+  const d = new Date(dateString);
+  const yy = String(d.getFullYear()).slice(-2);
+  const MM = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const HH = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+
+  return {
+    date: `${yy}.${MM}.${dd}`,
+    time: `${HH}:${mm}`,
+  };
+};
+
+/**
+ * 날짜를 "2025. 12. 20." 형식으로 포맷 (단일 줄)
  */
 export const formatDate = (dateString?: string): string => {
   if (!dateString) return '-';
