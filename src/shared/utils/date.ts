@@ -57,3 +57,15 @@ export const formatDateTime = (dateString: string): string => {
 
   return `${year}년 ${month}월 ${day}일 ${hours}:${minutes}`;
 };
+
+/**
+ * 날짜+시간을 "2025년 12월 20일 14시 30분" 형식으로 포맷 (예약 발행용)
+ */
+export const formatScheduledDateTime = (date: string, time: string): string => {
+  if (!date || !time) return '';
+
+  const [year, month, day] = date.split('-');
+  const [hour, minute] = time.split(':');
+
+  return `${year}년 ${month}월 ${day}일 ${hour}시 ${minute}분`;
+};
