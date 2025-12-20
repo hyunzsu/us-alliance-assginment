@@ -152,7 +152,7 @@ const pageButtonStyles = css({
 });
 
 const activePageStyles = css({
-  backgroundColor: colors.primary,
+  backgroundColor: colors.blueGreen70,
   color: colors.white,
 
   '&:hover:not(:disabled)': {

@@ -14,10 +14,10 @@ const globalStyles = css({
 
   ':root': {
     // Primary colors
-    '--color-primary': colors.primary,
+    '--color-primary': colors.blueGreen70,
     '--color-primary-hover': colors.blueGreen80,
     '--color-primary-active': colors.blueGreen90,
-    '--color-primary-light': colors.primaryLight,
+    '--color-primary-light': colors.blueGreen20,
     '--color-primary-light-hover': colors.blueGreen20,
 
     // Error

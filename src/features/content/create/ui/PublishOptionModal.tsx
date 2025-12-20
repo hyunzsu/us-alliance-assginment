@@ -185,7 +185,7 @@ const dateInputStyles = css({
   fontSize: '14px',
 
   '&:focus': {
-    borderColor: colors.primary,
+    borderColor: colors.blueGreen70,
     outline: 'none',
   },
 });
@@ -201,7 +201,7 @@ const timeInputStyles = css({
   fontSize: '14px',
 
   '&:focus': {
-    borderColor: colors.primary,
+    borderColor: colors.blueGreen70,
     outline: 'none',
   },
 });

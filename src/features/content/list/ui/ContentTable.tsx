@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { useAtom, useAtomValue } from 'jotai';
 import { Table, StatusBadge, Button, Pagination } from '@/shared/ui';
 import { colors } from '@/shared/ui/theme';
-import { formatDate } from '@/shared/utils';
+import { formatDateForList } from '@/shared/utils';
 import type { TableColumn } from '@/shared/ui/@molecules/table/Table';
 import type { Content } from '@/entities/content/types';
 import type { BadgeStatus } from '@/shared/ui/@atoms/status-badge/StatusBadge';
@@ -60,8 +60,17 @@ export default function ContentTable() {
     {
       key: 'published_at',
       header: '공개일자',
-      width: '120px',
-      render: (content) => formatDate(content.published_at || content.scheduled_at),
+      width: '100px',
+      render: (content) => {
+        const formatted = formatDateForList(content.published_at || content.scheduled_at);
+        if (!formatted) return '-';
+        return (
+          <div css={dateStyles}>
+            <span>{formatted.date}</span>
+            <span css={timeStyles}>{formatted.time}</span>
+          </div>
+        );
+      },
     },
     {
       key: 'status',
@@ -113,6 +122,19 @@ const pushButtonStyles = css({
   'tr:hover &': {
     opacity: 1,
   },
+});
+
+const dateStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '2px',
+  fontSize: '13px',
+  color: colors.dark,
+});
+
+const timeStyles = css({
+  color: colors.grey500,
 });
 
 const loadingStyles = css({

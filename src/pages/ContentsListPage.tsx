@@ -22,7 +22,7 @@ const headerStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
   marginTop: '40px',
-  marginBottom: '60px',
+  marginBottom: '16px',
 });
 
 const titleStyles = css({
